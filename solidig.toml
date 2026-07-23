@@ -1,0 +1,195 @@
+[profile]
+name = "balanced"
+version = "1.0"
+description = "Transparent general-purpose Solidity audit-effort profile. Grammar coverage reviewed against Solidity 0.8.36; calibrate before commercial quoting."
+tested_solidity = "0.8.36"
+
+[defaults]
+output_dir = "solidig-runs"
+source_dirs = ["src", "contracts"]
+exclude_dirs = [".git", ".github", "node_modules", "lib", "vendor", "out", "cache", "artifacts", "broadcast", "coverage", "docs"]
+exclude_globs = ["**/*.t.sol", "**/*Test.sol", "**/*Mock.sol", "**/mocks/**", "**/test/**", "**/tests/**", "**/script/**", "**/scripts/**"]
+include_tests = false
+generate_pdf = true
+generate_markdown = true
+max_functions_per_file_in_pdf = 8
+
+[estimation]
+points_per_auditor_day = 1800.0
+minimum_days = 1.0
+lower_multiplier = 0.80
+upper_multiplier = 1.35
+contingency_percent = 20.0
+daily_rate = 1500.0
+currency = "USD"
+team_size = 1
+
+[thresholds]
+function_long_lines = 80
+function_very_long_lines = 160
+file_large_code_lines = 500
+file_very_large_code_lines = 1000
+nesting_warn = 4
+nesting_high = 6
+concentration_warn_percent = 45.0
+overengineering_warn = 55.0
+
+[weights.volume]
+file = 20
+contract = 250
+abstract_contract = 200
+interface = 100
+library = 150
+function = 100
+constructor = 200
+modifier = 150
+receive = 250
+fallback = 100
+state_variable = 50
+argument = 5
+return_value = 2
+event = 10
+error = 10
+struct = 50
+enum = 10
+user_defined_value_type = 20
+
+[weights.control_flow]
+if = 10
+ternary = 15
+for = 25
+while = 20
+do_while = 25
+try_catch = 50
+recursion = 40
+require = 25
+assert = 30
+revert = 20
+max_nesting_excess = 25
+
+[weights.state_data]
+mapping = 15
+array = 10
+dynamic_type = 10
+custom_type = 25
+storage_write = 15
+immutable = 10
+constant = 2
+unchecked = 50
+transient = 25
+custom_storage_layout = 100
+delete = 10
+bitwise = 10
+
+[weights.interaction]
+low_level_call = 50
+staticcall = 25
+delegatecall = 100
+transfer_send = 35
+external_call = 8
+new_contract = 100
+create2 = 150
+selfdestruct = 150
+assembly = 100
+abi_encode = 10
+abi_encode_packed = 15
+abi_decode = 30
+tx_origin = 30
+block_context = 10
+msg_value = 5
+emit = 5
+
+[weights.architecture]
+import = 25
+inheritance = 50
+using_directive = 150
+override = 15
+virtual = 10
+public_visibility = 20
+external_visibility = 15
+internal_visibility = 5
+payable = 50
+modifier_use = 10
+
+[weights.reviewability]
+missing_natspec = 10
+long_function = 50
+very_long_function = 150
+large_file = 100
+very_large_file = 300
+comment_debt = 40
+
+[metric_explanations]
+file = "Source file entering the audit scope."
+contract = "Concrete contract with deployable state and behavior."
+abstract_contract = "Abstract contract contributing inherited behavior."
+interface = "Interface that expands the externally visible surface."
+library = "Library that introduces shared behavior and call indirection."
+function = "Function requiring independent path and invariant review."
+constructor = "Deployment-time logic with one-shot state effects."
+modifier = "Reusable pre/post-condition logic applied across functions."
+receive = "Native-currency receive path."
+fallback = "Fallback dispatch path."
+state_variable = "Persistent state item requiring invariant review."
+argument = "Function or event parameter."
+return_value = "Returned value requiring data-flow review."
+event = "Event declaration and emitted-state observability surface."
+error = "Custom error declaration."
+struct = "Composite data structure."
+enum = "Finite state/value set."
+user_defined_value_type = "User-defined value type and its conversion boundary."
+if = "Conditional branch."
+ternary = "Inline conditional branch."
+for = "Bounded or unbounded for-loop."
+while = "Potentially unbounded while-loop."
+do_while = "Potentially unbounded do/while-loop."
+try_catch = "External-call error branch."
+recursion = "Function calls itself directly."
+require = "Runtime guard and revert branch."
+assert = "Invariant assertion."
+revert = "Explicit revert branch."
+max_nesting_excess = "Control-flow nesting above the configured review threshold."
+mapping = "Mapping-backed state or data type."
+array = "Array-backed state or data type."
+dynamic_type = "Dynamic bytes, string, or unsized array."
+custom_type = "User-defined or non-primitive data type."
+storage_write = "Likely persistent-state mutation."
+immutable = "Immutable deployment-time state."
+constant = "Compile-time constant."
+unchecked = "Arithmetic block bypassing checked overflow semantics."
+transient = "Transaction-scoped transient state."
+custom_storage_layout = "Explicit storage-base layout requiring upgrade and slot review."
+delete = "State or data reset operation."
+bitwise = "Bitwise operation with representation and masking concerns."
+low_level_call = "Low-level call with manual success and return-data handling."
+staticcall = "Low-level read-only external call."
+delegatecall = "Code execution in caller storage context."
+transfer_send = "Member call named transfer or send; may represent token movement or native-currency transfer and requires value-flow review."
+external_call = "Likely high-level call through another object or contract."
+new_contract = "Runtime contract deployment."
+create2 = "Deterministic low-level contract deployment."
+selfdestruct = "Contract destruction or forced-value transfer semantics."
+assembly = "Inline Yul/assembly requiring lower-level review."
+abi_encode = "ABI encoding operation."
+abi_encode_packed = "Packed ABI encoding with collision considerations."
+abi_decode = "ABI decoding and type-boundary operation."
+tx_origin = "Transaction-origin dependency."
+block_context = "Block-dependent behavior."
+msg_value = "Native value entering the call path."
+emit = "Event emission."
+import = "Imported source dependency."
+inheritance = "Inheritance edge and inherited behavior."
+using_directive = "Library extension or operator binding."
+override = "Overridden inherited behavior."
+virtual = "Extension point for derived contracts."
+public_visibility = "Publicly callable or getter surface."
+external_visibility = "Externally callable surface."
+internal_visibility = "Internal cross-function surface."
+payable = "Value-bearing function path."
+modifier_use = "Modifier application on a callable path."
+missing_natspec = "Public-facing declaration without adjacent NatSpec."
+long_function = "Function exceeds the configured line threshold."
+very_long_function = "Function greatly exceeds the configured line threshold."
+large_file = "File exceeds the configured code-line threshold."
+very_large_file = "File greatly exceeds the configured code-line threshold."
+comment_debt = "Low comment coverage on a non-trivial file."
