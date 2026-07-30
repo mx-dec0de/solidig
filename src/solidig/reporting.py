@@ -283,7 +283,7 @@ def _file_story(file: FileResult, styles: dict[str, ParagraphStyle], max_functio
         for function in file.functions[:max_functions]:
             function_rows.append(
                 [
-                    f"{function.kind} {function.name}",
+                    _p(f"{function.kind} {function.name}", styles["small"]),
                     f"{function.line_start}-{function.line_end}",
                     _format_number(function.points),
                     str(function.max_nesting),

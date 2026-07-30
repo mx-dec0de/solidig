@@ -316,6 +316,14 @@ def _max_block_nesting(body: str) -> int:
     return maximum
 
 
+def _has_direct_recursive_call(body: str, function_name: str) -> bool:
+    pattern = re.compile(rf"\b{re.escape(function_name)}\s*\(")
+    for match in pattern.finditer(body):
+        if not body[: match.start()].rstrip().endswith("."):
+            return True
+    return False
+
+
 def _function_metrics(
     doc: SourceDocument,
     span: CallableSpan,
@@ -405,7 +413,7 @@ def _function_metrics(
         metrics["while"] = max(0, metrics["while"] - metrics["do_while"])
         metrics["ternary"] += body.count("?")
         metrics["bitwise"] += len(re.findall(r"(?<![&|])(?:<<|>>|&|\||\^|~)(?![&|])", body))
-        if span.kind == "function" and span.name and re.search(fr"\b{re.escape(span.name)}\s*\(", body):
+        if span.kind == "function" and span.name and _has_direct_recursive_call(body, span.name):
             metrics["recursion"] += 1
 
         member_calls = re.findall(r"\.\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\(", body)

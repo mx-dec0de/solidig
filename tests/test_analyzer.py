@@ -116,3 +116,34 @@ def test_dynamic_array_new_is_not_contract_deployment(tmp_path: Path) -> None:
     )
     report = analyze_project(project)
     assert report.totals["metrics"]["new_contract"] == 1
+
+def test_recursion_ignores_member_calls_and_counts_direct_calls(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "recursion"
+    source = project / "src"
+    source.mkdir(parents=True)
+    (source / "RecursionProbe.sol").write_text(
+        """
+        pragma solidity ^0.8.36;
+
+        contract RecursionProbe {
+            RecursionProbe other;
+
+            function run() public {
+                other . run();
+            }
+
+            function loop() public {
+                loop();
+            }
+        }
+        """
+    )
+
+    report = analyze_project(project)
+    functions = {item.name: item for item in report.files[0].functions}
+
+    assert functions["run"].metrics.get("recursion", 0) == 0
+    assert functions["loop"].metrics["recursion"] == 1
+
